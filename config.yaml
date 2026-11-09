@@ -1,0 +1,66 @@
+# All backtest parameters (spec docs/superpowers/specs/2026-11-09-vrp-brent-design.md).
+paths:
+  bbg_dir: data/raw/bbg_20261109
+  options_dir: data/raw/options
+  processed_dir: data/processed
+  outputs_dir: outputs
+
+contract:
+  size_bbl: 1000
+  single_digit_decade: 2020   # single-digit year code d -> 2020 + d
+
+sizing:
+  vega_target: 10000          # $ per vol point per trade
+
+costs:
+  half_spread_vol: 0.75       # vol points, paid once at entry (x vega_target)
+  fut_half_tick: 0.005        # $/bbl rebalanced
+  fut_fee_per_contract: 2.0   # $ per contract rebalanced (/ size_bbl per bbl)
+
+smile:
+  min_option_price: 0.02
+  vol_min: 0.01
+  vol_max: 5.0
+  method: linear              # linear | quad
+
+legs:
+  ATM: {cp: C, delta: 0.50}
+  C25: {cp: C, delta: 0.25}
+  C15: {cp: C, delta: 0.15}
+  C10: {cp: C, delta: 0.10}
+  P25: {cp: P, delta: -0.25}
+  P15: {cp: P, delta: -0.15}
+  P10: {cp: P, delta: -0.10}
+
+backtest:
+  first_entry: "2020-11-01"
+  last_expiry: "2026-10-31"
+  delta_warn_tol: 0.03
+
+variants:
+  - {id: base,      hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: weekly,    hedge: weekly, half_spread_vol: 0.75, fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: unhedged,  hedge: none,   half_spread_vol: 0.75, fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: cost0,     hedge: daily,  half_spread_vol: 0.0,  fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: cost05,    hedge: daily,  half_spread_vol: 0.5,  fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: cost15,    hedge: daily,  half_spread_vol: 1.5,  fut_cost_mult: 1, smile: linear, hedge_model: black76}
+  - {id: futcost2,  hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 2, smile: linear, hedge_model: black76}
+  - {id: quad,      hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 1, smile: quad,   hedge_model: black76}
+  - {id: bachelier, hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 1, smile: linear, hedge_model: bachelier}
+
+regimes:                      # anything outside these ranges is "calm"
+  crisis_2022: ["2022-02-01", "2022-07-31"]
+  crisis_2026: ["2026-02-01", "2026-07-31"]   # provisional (spec section 8)
+
+synthetic:
+  n_cycles: 120
+  F0: 80.0
+  sigma_r: 0.30
+  vrp: 0.03
+  jump_prob: 0.0
+  jump_size: 0.10
+  skew: 0.0
+  curv: 0.0
+  r: 0.04
+  strike_step: 1
+  start: "2010-01-04"

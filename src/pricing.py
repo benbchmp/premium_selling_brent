@@ -54,6 +54,28 @@ def black76_implied_vol(price, F, K, T, r, cp, lo: float = 1e-4, hi: float = 10.
     return brentq(f, lo, hi, xtol=1e-14, rtol=1e-14, maxiter=200)
 
 
+def black76_implied_vol_vec(prices, F, K, T, r, cp, lo: float = 1e-4, hi: float = 10.0, n_iter: int = 64):
+    """Vectorised implied vol by bisection (price is increasing in vol); NaN outside (intrinsic, price(hi)]."""
+    prices, K, cp = np.asarray(prices, float), np.asarray(K, float), np.asarray(cp)
+    w = np.where(cp == "C", 1.0, -1.0)
+    D = np.exp(-r * T)
+    intrinsic = D * np.maximum(w * (F - K), 0.0)
+
+    def px(s):
+        d1 = (np.log(F / K) + 0.5 * s ** 2 * T) / (s * np.sqrt(T))
+        d2 = d1 - s * np.sqrt(T)
+        return D * w * (F * norm.cdf(w * d1) - K * norm.cdf(w * d2))
+
+    a, b = np.full(K.shape, lo), np.full(K.shape, hi)
+    ok = np.isfinite(prices) & (prices > intrinsic + 1e-12) & (prices <= px(b)) & (prices >= px(a))
+    for _ in range(n_iter):
+        m = 0.5 * (a + b)
+        up = px(m) > prices
+        b = np.where(up, m, b)
+        a = np.where(up, a, m)
+    return np.where(ok, 0.5 * (a + b), np.nan)
+
+
 def strike_from_delta(delta, F, T, sigma, cp):
     """Strike giving a forward (undiscounted) Black-76 delta at a fixed vol (closed form)."""
     w = _sign(cp)

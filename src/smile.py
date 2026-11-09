@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
 
-from src.pricing import black76_greeks, black76_implied_vol
+from src.pricing import black76_greeks, black76_implied_vol_vec
 
 
 class Smile:
@@ -24,12 +24,9 @@ class Smile:
         q = quotes[["strike", "cp", "settle"]].dropna()
         otm = q[((q.cp == "P") & (q.strike <= F)) | ((q.cp == "C") & (q.strike > F))]
         otm = otm[otm.settle >= min_price].sort_values("strike")
-        ks, vs = [], []
-        for K, cp, p in zip(otm.strike, otm.cp, otm.settle):
-            v = black76_implied_vol(p, F, K, T, r, cp)
-            if np.isfinite(v) and vol_min <= v <= vol_max:
-                ks.append(K)
-                vs.append(v)
+        v = black76_implied_vol_vec(otm.settle.to_numpy(), F, otm.strike.to_numpy(), T, r, otm.cp.to_numpy())
+        keep = np.isfinite(v) & (v >= vol_min) & (v <= vol_max)
+        ks, vs = otm.strike.to_numpy()[keep], v[keep]
         if len(ks) < 3:
             raise ValueError(f"only {len(ks)} usable OTM quotes (F={F:.2f}, T={T:.4f})")
         return cls(ks, vs, F, T, r, method)

@@ -70,3 +70,14 @@ def test_bachelier_matches_black_price(cp, K):
 
 def test_normal_vol_atm_approximation():
     assert normal_vol_from_black(80, 80, 30 / 365, 0.35, 0.04, "C") == pytest.approx(0.35 * 80, rel=0.01)
+
+
+def test_implied_vol_vec_matches_scalar():
+    from src.pricing import black76_implied_vol_vec
+    K = np.array([60.0, 70, 80, 90, 120, 85])
+    cp = np.array(["P", "P", "C", "C", "C", "P"])
+    sig = np.array([0.5, 0.4, 0.35, 0.3, 1.2, 0.33])
+    p = np.array([black76_price(80, k, 30 / 365, s, 0.04, c) for k, s, c in zip(K, sig, cp)])
+    p[-1] = 0.0                                                     # not above intrinsic -> NaN
+    v = black76_implied_vol_vec(p, 80, K, 30 / 365, 0.04, cp)
+    assert np.allclose(v[:-1], sig[:-1], atol=1e-10) and np.isnan(v[-1])

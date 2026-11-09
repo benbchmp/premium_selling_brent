@@ -4,9 +4,19 @@
 
 ## Où on en est
 
-**Dernière mise à jour** : 2026-11-09, avant extinction du PC Bloomberg ; tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
-**Étape en cours** : exécution du plan `docs/superpowers/plans/2026-11-09-vrp-brent-core.md`. **Rien n'est codé** : on démarre à la tâche 1.
-**Question en attente de réponse de Ben** : le plan et les « [choix Claude] » de la spec lui conviennent-ils, et quel mode d'exécution (recommandé : direct, Claude code tout dans la session puis une relecture finale ; sinon sous-agents, une relecture par tâche) ?
+**Dernière mise à jour** : 2026-11-09, arrêt à la demande de Ben (départ du PC). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
+**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct (Claude code tout, une relecture finale) : **tâches 1 à 8 terminées et poussées** (config, pricing, smile, loader + grille de strikes à 1 $ complétée via Bloomberg, cycles, synthétique, moteur, test anti look-ahead). Suite de tests : verte (`python -m pytest -q`, environ 4 minutes à cause des tests du moteur).
+**Prochaine étape : tâche 9** (run sur données réelles). Le script `scripts/run_backtest.py` est écrit mais **pas encore lancé** : lancer `python scripts/run_backtest.py`, puis faire les contrôles de la tâche 9 du plan (71 cycles × 7 jambes × 9 variantes = 4 473 lignes de synthèse ; COK2022 ATM : K = 95, sigma_entry ≈ 0,49 ; moins de 5 % de jambes avec delta obtenu à plus de 0,03 de la cible ; aucun NaN dans `pnl_net`). Puis tâches 10 (analytics), 11 (figures), 12 (clôture), puis relecture finale du plan.
+**Questions en attente de Ben** : valider les « [choix Claude] » de la spec ; bornes de la crise 2026 (provisoire).
+
+## Rulings pris pendant l'exécution (à relire par Ben)
+
+- Travail direct sur `main` (pas de branche ni de worktree) : Ben veut reprendre sur un autre PC depuis `main`.
+- Tâche 2 : l'approximation σN ≈ σ·F n'est testée qu'à la monnaie (fausse hors de la monnaie).
+- Tâche 4 : `Market.expiries` combine `_expiries_bbg.csv` (source `bbg_option`) et `expiries.csv` pour les contrats sans fichier d'options (ex. COF2021, nécessaire comme borne du premier cycle), avec une colonne `source`.
+- Tâche 5 : filtre des cycles = entrée ≥ `first_entry` et expiration ≤ `last_expiry` (sinon COF2021 donnerait un 72e cycle sans données).
+- Tâche 7 : pas d'avertissement de delta pour la jambe ATM (le delta forward de K = F vaut 0,52 à 0,56 par construction) ; tolérance du test de sélection de strike 0,04 max et 0,015 médiane (le pas de 1 $ sur un future synthétique à ~47 $ déplace le delta 25Δ de ~0,07) ; `run_leg` accepte un cache de smiles optionnel ; inversion de vol vectorisée (`black76_implied_vol_vec`) ajoutée pour la vitesse.
+- Le registre de progression (`.superpowers/`) n'est pas versionné : l'état de référence est `git log` plus ce fichier.
 
 ## Pour reprendre sur l'autre PC (consignes à Claude Code)
 
@@ -37,7 +47,7 @@
 | 2 | Diagnostic des données réelles | fait (constats ci-dessous) |
 | 3 | Spec d'exécution | fait (2026-11-09), « [choix Claude] » à relire par Ben |
 | 4 | Plan d'exécution | fait (2026-11-09), à valider par Ben |
-| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | à faire |
+| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 8 faites, reprendre à la tâche 9 |
 | 6 | Extension 2010 à 2020, tenor 2M, rapport | plus tard (plans séparés) |
 
 ## Historique du 2026-11-09 (résumé)

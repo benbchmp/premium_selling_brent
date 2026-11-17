@@ -4,9 +4,10 @@
 
 ## Où on en est
 
-**Dernière mise à jour** : 2026-11-17 (tâche 9 faite). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
-**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct : **tâches 1 à 11 terminées** (analytics, tables et 10 figures générées dans `outputs/`). Suite de tests verte (68 tests, ~3 min 20). Run réel fait : 4 473 lignes de synthèse, 96 327 lignes journalières, aucun NaN dans `pnl_net`, COK2022 ATM K = 95 et sigma_entry = 0,466 (dans 0,49 ± 0,03), 0 % des jambes à plus de 0,03 de leur delta cible.
-**Prochaine étape : tâche 12** (clôture : suite complète, chiffres clés, CLAUDE.md sections 12 et 13), 12 (clôture), relecture finale du plan.
+**Dernière mise à jour** : 2026-11-17 (tâches 1 à 12 faites). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
+**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct : **tâches 1 à 12 terminées** (analytics, tables et 10 figures générées dans `outputs/`). Suite de tests verte (74 tests, ~3 min 30). Run réel fait : 4 473 lignes de synthèse, 96 327 lignes journalières, aucun NaN dans `pnl_net`, COK2022 ATM K = 95 et sigma_entry = 0,466 (dans 0,49 ± 0,03), 0 % des jambes à plus de 0,03 de leur delta cible.
+**Prochaine étape** : plans séparés (extension 2010 à 2020, tenor 2M, `report.ipynb` et rapport écrit).
+**Chiffres clés (base, couvert, 71 cycles, vega 10 000 $ par point)** : Sharpe P10 1,26 ; P15 1,00 ; ATM 1,03 ; P25 0,91 ; C15 0,78 ; C25 0,71 ; C10 0,66 ; STR25 0,87 ; STR10 1,02 (erreur standard ≈ 0,42, écarts non significatifs). Pire mois : P10 −277 k$ ; ATM −421 k$ ; C10 −773 k$ ; STR10 −934 k$. Max drawdown : P10 277 k$ ; C10 1 069 k$. Non couvert : puts Sharpe 2,7 à 7,0 (biais directionnel haussier), calls pire mois jusqu'à −3,9 M$. Coûts : P10 passe de 1,56 (spread 0) à 0,96 (1,5 point) ; hedge hebdomadaire 0,63. Liquidité : 10Δ call volume médian 250, p10 = 10.
 **Questions en attente de Ben** : valider les « [choix Claude] » de la spec ; bornes de la crise 2026 (provisoire).
 
 ## Rulings pris pendant l'exécution (à relire par Ben)
@@ -47,7 +48,7 @@
 | 2 | Diagnostic des données réelles | fait (constats ci-dessous) |
 | 3 | Spec d'exécution | fait (2026-11-09), « [choix Claude] » à relire par Ben |
 | 4 | Plan d'exécution | fait (2026-11-09), à valider par Ben |
-| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 11 faites, reprendre à la tâche 12 |
+| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | fait (2026-11-17) |
 | 6 | Extension 2010 à 2020, tenor 2M, rapport | plus tard (plans séparés) |
 
 ## Historique du 2026-11-09 (résumé)

@@ -348,15 +348,15 @@ Structure : question ; données et hypothèses ; méthodologie et formules ; ré
 
 ## 12. Feuille de route
 
-- [ ] **Phase 0** : valider les hypothèses de la section 3 avec Ben ; créer `config.yaml`.
-- [ ] **Phase 1a** : Ben teste les champs de vol (A3) dans FLDS et choisit plan A, B ou C.
-- [ ] **Phase 1b** : extraction Bloomberg (blocs A puis B) au format section 5.
-- [ ] **Phase 2** : `pricing.py` + `test_pricing.py` (parité call-put, delta → strike → delta, comparaison avec OVML sur 3 cas).
-- [ ] **Phase 2b** : `surface.py` + tests (smile passe par les points cotés, 15Δ cohérent, extrapolation plate).
-- [ ] **Phase 3a** : `synthetic.py` + `backtest.py` validés sur données synthétiques (section 9).
-- [ ] **Phase 3b** : `data_loader.py` + `calendar.py` + contrôles qualité sur les vraies données.
-- [ ] **Phase 3c** : backtest complet sur données réelles, 7 strikes × couvert / non couvert.
-- [ ] **Phase 4** : `analytics.py`, `plots.py`, sensibilités, régimes.
+- [x] **Phase 0** : valider les hypothèses de la section 3 avec Ben ; créer `config.yaml` ; fait : hypothèses figées, `config.yaml` créé.
+- [x] **Phase 1a** : Ben teste les champs de vol (A3) dans FLDS et choisit plan A, B ou C ; fait : champs `*_DFLT` jugés peu fiables, plan C retenu.
+- [x] **Phase 1b** : extraction Bloomberg (blocs A puis B) au format section 5 ; fait : extraction Bloomberg faite (2009-12 à 2026-11, options par strike 2021 à 2026).
+- [x] **Phase 2** : `pricing.py` + `test_pricing.py` (parité call-put, delta → strike → delta, comparaison avec OVML sur 3 cas) ; fait : `pricing.py` testé (module `smile.py` à la place de `surface.py`).
+- [x] **Phase 2b** : `surface.py` + tests (smile passe par les points cotés, 15Δ cohérent, extrapolation plate) ; fait : `smile.py` construit sur les settlements OTM listés.
+- [x] **Phase 3a** : `synthetic.py` + `backtest.py` validés sur données synthétiques (section 9) ; fait : `synthetic.py` + `backtest.py` validés.
+- [x] **Phase 3b** : `data_loader.py` + `calendar.py` + contrôles qualité sur les vraies données ; fait : `data_loader.py` + `cycles.py` (remplace `calendar.py`).
+- [x] **Phase 3c** : backtest complet sur données réelles, 7 strikes × couvert / non couvert ; fait : backtest réel 2021 à 2026, 71 cycles × 7 jambes × 9 variantes.
+- [x] **Phase 4** : `analytics.py`, `plots.py`, sensibilités, régimes ; fait : `analytics.py`, `plots.py`, tables et 10 figures (régimes inclus).
 - [ ] **Phase 5** : `report.ipynb` et rapport écrit.
 
 Calendrier indicatif : 3 à 4 semaines à temps partiel ; le goulot est la donnée, pas le code.
@@ -374,6 +374,7 @@ Calendrier indicatif : 3 à 4 semaines à temps partiel ; le goulot est la donn�
 ### Décisions
 - 2026-10-10 : modèle principal Black-76, Bachelier en robustesse ; tenor ~1M ; roll mensuel ; delta hedge quotidien ; normalisation par vega ; sticky strike ; période 2010 à aujourd'hui.
 - 2026-11-09 : les champs `1M_*_IMP_VOL_*DELTA_DFLT` sont jugés peu fiables (ailes 10Δ = 25Δ la plupart des jours en 2011, 2012, 2018 à 2023 ; maturité constante 1M ; écart de ~5 à 20 points avec OVDV Settle au 2022-03-08). **Source principale = plan C** : `PX_SETTLE` par strike des options expirées (ticker à chiffre unique, ex. `COK2C 100 Comdty`), accessible seulement pour les contrats 2021 à 2026. Période principale ramenée à 2021 à 2026 ; 2010 à 2020 en robustesse sous condition de validation. Vols inversées en Black-76 alors que l'exercice est américain : biais faible attendu pour des options OTM sur futures à 1 mois, à documenter.
+- 2026-11-17 : cœur du backtest 2021 à 2026 terminé (plan `docs/superpowers/plans/2026-11-09-vrp-brent-core.md`, tâches 1 à 12). Choix d'implémentation : module `cycles.py` (et non `calendar.py`, nom de module standard) ; strike = strike listé le plus proche du strike cible en delta, ATM = strike listé le plus proche de F ; option valorisée au settlement réel du strike (sticky strike sur strike listé) ; smile linéaire en ln(K/F) entre les vols implicites des OTM listées (variante quadratique en robustesse) ; strangles STR25 et STR10 ajoutés en analytics ; régimes par date d'entrée, crise 2026 provisoire (2026-02 à 2026-07).
 
 ---
 

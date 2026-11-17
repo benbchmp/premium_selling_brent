@@ -5,8 +5,8 @@
 ## Où on en est
 
 **Dernière mise à jour** : 2026-11-17 (tâche 9 faite). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
-**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct : **tâches 1 à 10 terminées** (analytics et tables générées). Suite de tests verte (68 tests, ~3 min 20). Run réel fait : 4 473 lignes de synthèse, 96 327 lignes journalières, aucun NaN dans `pnl_net`, COK2022 ATM K = 95 et sigma_entry = 0,466 (dans 0,49 ± 0,03), 0 % des jambes à plus de 0,03 de leur delta cible.
-**Prochaine étape : tâche 11** (figures, `src/plots.py`), 12 (clôture), relecture finale du plan.
+**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct : **tâches 1 à 11 terminées** (analytics, tables et 10 figures générées dans `outputs/`). Suite de tests verte (68 tests, ~3 min 20). Run réel fait : 4 473 lignes de synthèse, 96 327 lignes journalières, aucun NaN dans `pnl_net`, COK2022 ATM K = 95 et sigma_entry = 0,466 (dans 0,49 ± 0,03), 0 % des jambes à plus de 0,03 de leur delta cible.
+**Prochaine étape : tâche 12** (clôture : suite complète, chiffres clés, CLAUDE.md sections 12 et 13), 12 (clôture), relecture finale du plan.
 **Questions en attente de Ben** : valider les « [choix Claude] » de la spec ; bornes de la crise 2026 (provisoire).
 
 ## Rulings pris pendant l'exécution (à relire par Ben)
@@ -47,7 +47,7 @@
 | 2 | Diagnostic des données réelles | fait (constats ci-dessous) |
 | 3 | Spec d'exécution | fait (2026-11-09), « [choix Claude] » à relire par Ben |
 | 4 | Plan d'exécution | fait (2026-11-09), à valider par Ben |
-| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 10 faites, reprendre à la tâche 11 |
+| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 11 faites, reprendre à la tâche 12 |
 | 6 | Extension 2010 à 2020, tenor 2M, rapport | plus tard (plans séparés) |
 
 ## Historique du 2026-11-09 (résumé)

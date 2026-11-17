@@ -4,9 +4,9 @@
 
 ## Où on en est
 
-**Dernière mise à jour** : 2026-11-09, arrêt à la demande de Ben (départ du PC). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
-**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct (Claude code tout, une relecture finale) : **tâches 1 à 8 terminées et poussées** (config, pricing, smile, loader + grille de strikes à 1 $ complétée via Bloomberg, cycles, synthétique, moteur, test anti look-ahead). Suite de tests : verte (`python -m pytest -q`, environ 4 minutes à cause des tests du moteur).
-**Prochaine étape : tâche 9** (run sur données réelles). Le script `scripts/run_backtest.py` est écrit mais **pas encore lancé** : lancer `python scripts/run_backtest.py`, puis faire les contrôles de la tâche 9 du plan (71 cycles × 7 jambes × 9 variantes = 4 473 lignes de synthèse ; COK2022 ATM : K = 95, sigma_entry ≈ 0,49 ; moins de 5 % de jambes avec delta obtenu à plus de 0,03 de la cible ; aucun NaN dans `pnl_net`). Puis tâches 10 (analytics), 11 (figures), 12 (clôture), puis relecture finale du plan.
+**Dernière mise à jour** : 2026-11-17 (tâche 9 faite). Tout est poussé sur `https://github.com/benbchmp/premium_selling_brent` (privé, branche `main`).
+**Exécution du plan** `docs/superpowers/plans/2026-11-09-vrp-brent-core.md` en mode direct : **tâches 1 à 9 terminées**. Suite de tests verte (68 tests, ~3 min 20). Run réel fait : 4 473 lignes de synthèse, 96 327 lignes journalières, aucun NaN dans `pnl_net`, COK2022 ATM K = 95 et sigma_entry = 0,466 (dans 0,49 ± 0,03), 0 % des jambes à plus de 0,03 de leur delta cible.
+**Prochaine étape : tâche 10** (`src/analytics.py`), puis 11 (figures), 12 (clôture), relecture finale du plan.
 **Questions en attente de Ben** : valider les « [choix Claude] » de la spec ; bornes de la crise 2026 (provisoire).
 
 ## Rulings pris pendant l'exécution (à relire par Ben)
@@ -47,7 +47,7 @@
 | 2 | Diagnostic des données réelles | fait (constats ci-dessous) |
 | 3 | Spec d'exécution | fait (2026-11-09), « [choix Claude] » à relire par Ben |
 | 4 | Plan d'exécution | fait (2026-11-09), à valider par Ben |
-| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 8 faites, reprendre à la tâche 9 |
+| 5 | Exécution du plan cœur 2021 à 2026 (12 tâches) | en cours : tâches 1 à 9 faites, reprendre à la tâche 10 |
 | 6 | Extension 2010 à 2020, tenor 2M, rapport | plus tard (plans séparés) |
 
 ## Historique du 2026-11-09 (résumé)

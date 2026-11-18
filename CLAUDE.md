@@ -357,7 +357,7 @@ Structure : question ; données et hypothèses ; méthodologie et formules ; ré
 - [x] **Phase 3b** : `data_loader.py` + `calendar.py` + contrôles qualité sur les vraies données ; fait : `data_loader.py` + `cycles.py` (remplace `calendar.py`).
 - [x] **Phase 3c** : backtest complet sur données réelles, 7 strikes × couvert / non couvert ; fait : backtest réel 2021 à 2026, 71 cycles × 7 jambes × 9 variantes.
 - [x] **Phase 4** : `analytics.py`, `plots.py`, sensibilités, régimes ; fait : `analytics.py`, `plots.py`, tables et 10 figures (régimes inclus).
-- [ ] **Phase 5** : `report.ipynb` et rapport écrit.
+- [x] **Phase 5** : `report.ipynb` et rapport écrit ; fait (2026-11-18), `notebooks/report.ipynb`, à relire par Ben.
 
 Calendrier indicatif : 3 à 4 semaines à temps partiel ; le goulot est la donnée, pas le code.
 

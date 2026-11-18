@@ -5,3 +5,7 @@ matplotlib>=3.11
 pyyaml
 pytest
 # blpapi only on the Bloomberg PC (scripts/)
+
+nbformat>=5
+nbconvert
+ipykernel

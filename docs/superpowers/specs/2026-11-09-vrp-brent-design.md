@@ -68,7 +68,7 @@ Fiables seulement quand leurs ailes ne sont pas plates (écart médian 0,2 point
 
 ## 5. Valorisation et couverture quotidiennes
 
-- **Mark-to-market = settlement réel de l'option détenue** (pas de modèle). **[choix Claude]** Conséquence : le sticky strike et le problème de maturité glissante 1M (piège n°5 de `CLAUDE.md`) disparaissent.
+- **Mark-to-market = settlement réel de l'option détenue** (pas de modèle). **[validé par Ben le 2026-11-18]** Conséquence : le sticky strike et le problème de maturité glissante 1M (piège n°5 de `CLAUDE.md`) disparaissent.
 - Si le settlement manque un jour : pas de nouvelle valeur ni de rebalancement ce jour-là, PnL rattrapé au jour suivant disponible ; événement loggé. Aucun forward fill silencieux.
 - **Delta de hedge** = delta Black-76 de hedge en futures, D·N(d1) (call) ou D·(N(d1) − 1) (put), avec σ = vol implicite du jour **au strike détenu**, lue sur le smile du jour (donc venant de l'option OTM de ce strike si la nôtre est passée dans la monnaie).
 - Taille : n = vega_cible / (vega Black-76 par point de vol × 1 000) à l'entrée, avec vega_cible = 10 000 $ ; contrats fractionnaires autorisés ; n fixe pendant le cycle.

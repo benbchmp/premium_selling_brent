@@ -124,3 +124,9 @@ La grille moneyness 90 % à 110 % couvre donc jusqu'à environ 15Δ ; les 10Δ s
 2. Bornes de la crise 2026 : close (2026-02-01 à 2026-10-31, validé le 2026-11-18).
 3. Plus tard, sur le PC Bloomberg : compléter la grille de strikes à 1 $ (plan, tâche 4, étape 1) ; tickers des options expirées avant 2021 si une piste apparaît.
 4. Questions closes : source du smile (delta, puis plan C) ; test OVDV (fait, ailes réelles en 2022 dans OVDV, fausses dans l'API) ; exercice américain (négligeable, mesuré).
+
+## 2026-11-18 : test du biais directionnel
+- `analytics.directional_table` et `cycle_returns` : lien PnL par cycle / mouvement du Brent, couvert vs non couvert (`outputs/tables/directional.csv`). 77 tests verts.
+- Résultat : Brent haussier sur 42 des 71 cycles ; le hedge retire 72 à 80 % du gain non couvert des puts (5,7 à 8,0 M USD) ; corrélation PnL non couvert / prix de 0,31 à 0,53 pour les puts (modérée), de -0,61 à -0,90 pour calls et ATM. Le biais des puts est donc en grande partie, pas totalement, directionnel.
+- Le doc Claude (section 5.1) contient ce résultat et un graphique couvert vs non couvert ; le notebook n'est pas resynchronisé.
+

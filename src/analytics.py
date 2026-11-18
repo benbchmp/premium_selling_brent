@@ -162,6 +162,34 @@ def sharpe_diff_bootstrap(summary: pd.DataFrame, variant: str = "base", n_boot: 
     return pd.DataFrame(rows)
 
 
+def cycle_returns(daily: pd.DataFrame) -> pd.Series:
+    """Log return of the underlying future over each cycle (first to last F of the ATM base leg)."""
+    a = daily[(daily["variant"] == "base") & (daily["leg"] == "ATM")].sort_values("date")
+    g = a.groupby("cycle_id")["F"]
+    return np.log(g.last() / g.first())
+
+
+def directional_table(summary: pd.DataFrame, ret: pd.Series) -> pd.DataFrame:
+    """Link between each leg's per-cycle PnL and the underlying's move, hedged vs unhedged.
+
+    corr_*: correlation of pnl_net with the cycle log return; slope_unh: PnL change (currency units)
+    per +1% move; mean PnL on up cycles / down cycles (ret > 0 / <= 0) for each variant.
+    """
+    rows = []
+    for leg in summary["leg"].drop_duplicates():
+        row = {"leg": leg, "n_up": int((ret > 0).sum()), "n_down": int((ret <= 0).sum())}
+        for tag, variant in (("hed", "base"), ("unh", "unhedged")):
+            s = summary[(summary["variant"] == variant) & (summary["leg"] == leg)]
+            pnl = s.set_index("cycle_id")["pnl_net"].reindex(ret.index)
+            row[f"corr_{tag}"] = float(np.corrcoef(ret, pnl)[0, 1])
+            row[f"{tag}_up"] = float(pnl[ret > 0].mean())
+            row[f"{tag}_down"] = float(pnl[ret <= 0].mean())
+            if tag == "unh":
+                row["slope_unh"] = float(np.polyfit(ret * 100, pnl, 1)[0])
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
     cfg = load_config()
@@ -177,6 +205,9 @@ def main() -> None:
     sensitivity_table(s).to_csv(tables / "sensitivities.csv")
     vrp_stats(s).to_csv(tables / "vrp_stats.csv")
     liquidity_table(s).to_csv(tables / "liquidity.csv")
+    daily = pd.read_csv(root / cfg["paths"]["processed_dir"] / "trades_daily.csv",
+                        usecols=["date", "cycle_id", "leg", "variant", "F"], parse_dates=["date"])
+    directional_table(s, cycle_returns(daily)).to_csv(tables / "directional.csv", index=False)
     bs = cfg["analytics"]
     sharpe_diff_bootstrap(s, "base", bs["bootstrap_n"], bs["bootstrap_seed"]).to_csv(
         tables / "sharpe_diff.csv", index=False)

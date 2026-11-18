@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.analytics import (add_combos, liquidity_table, metrics, metrics_by_regime,
+from src.analytics import (add_combos, cycle_returns, directional_table, liquidity_table, metrics, metrics_by_regime,
                            metrics_table, regime_label, sensitivity_table, vrp_stats)
 
 REGIMES = {"crisis_2022": ["2022-02-01", "2022-07-31"], "crisis_2026": ["2026-02-01", "2026-07-31"]}
@@ -95,3 +95,21 @@ def test_sharpe_diff_bootstrap():
     assert abs(r["diff"]) > 1 and r.p_flip < 0.01
     # reproducible with the same seed
     assert sharpe_diff_bootstrap(s, "base", n_boot=500, seed=0).equals(out)
+
+
+def test_directional_table():
+    s = _summary()
+    ret = pd.Series([0.05, -0.04, 0.03, -0.02, 0.06, -0.05], index=range(6))
+    s.loc[(s["variant"] == "unhedged") & (s["leg"] == "ATM"), "pnl_net"] = (-1000 * ret).to_numpy().tolist() * 1
+    r = directional_table(s, ret).set_index("leg")
+    assert np.isclose(r.loc["ATM", "corr_unh"], -1.0)
+    assert np.isclose(r.loc["ATM", "slope_unh"], -10.0)
+    assert r.loc["ATM", "unh_up"] < 0 < r.loc["ATM", "unh_down"]
+    assert r.loc["ATM", "n_up"] == 3 and r.loc["ATM", "n_down"] == 3
+
+
+def test_cycle_returns():
+    d = pd.DataFrame({"date": pd.date_range("2022-01-03", periods=4), "cycle_id": [0, 0, 1, 1],
+                      "leg": "ATM", "variant": "base", "F": [100.0, 110.0, 50.0, 40.0]})
+    r = cycle_returns(d)
+    assert np.isclose(r[0], np.log(1.1)) and np.isclose(r[1], np.log(0.8))

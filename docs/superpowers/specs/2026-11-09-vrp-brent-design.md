@@ -105,7 +105,7 @@ Hors périmètre initial : tenor 2M (fenêtre d'extraction insuffisante ; néces
 - `trades_daily` (jour × jambe × variante) et `trades_summary` (cycle × jambe × variante), colonnes de `CLAUDE.md` section 7, plus `strike_listed`, `delta_achieved`, `n_contracts`, `missing_days`.
 - Métriques, graphiques et tableaux : `CLAUDE.md` section 10, sur le PnL net mensuel en $ et en multiples du vega cible.
 - VRP ex post par jambe : σ_i à l'entrée (au strike détenu) − σ_r (rendements log quotidiens du même contrat, de l'entrée à l'expiration).
-- Régimes : hors crise ; 2022-02 à 2022-07 ; **2026-02 à 2026-07 [choix Claude, à valider sur graphique]**. Indicateurs de contexte : OVX, structure par terme de la vol, pente CO1 − CO3.
+- Régimes : hors crise ; 2022-02 à 2022-07 ; **2026-02 à 2026-10, fin de l'échantillon [validé par Ben le 2026-11-18 sur graphique]**. Indicateurs de contexte : OVX, structure par terme de la vol, pente CO1 − CO3.
 - Liquidité : open interest et volume au strike détenu, par jambe (piège n°8).
 - Sur 71 mois, l'erreur type d'un Sharpe annualisé est d'environ ±0,4 : à afficher.
 

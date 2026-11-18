@@ -54,7 +54,7 @@ analytics:
 
 regimes:                      # anything outside these ranges is "calm"
   crisis_2022: ["2022-02-01", "2022-07-31"]
-  crisis_2026: ["2026-02-01", "2026-07-31"]   # provisional (spec section 8)
+  crisis_2026: ["2026-02-01", "2026-10-31"]   # validated by Ben 2026-11-18 (to end of sample)
 
 synthetic:
   n_cycles: 120

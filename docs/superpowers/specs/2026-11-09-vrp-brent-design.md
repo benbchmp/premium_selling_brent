@@ -62,7 +62,7 @@ Fiables seulement quand leurs ailes ne sont pas plates (écart médian 0,2 point
 2. Filtres : settlement ≥ `min_option_price` (défaut 0,02 $, sinon vol trop bruitée par le tick) ; inversion réussie ; vol entre 1 % et 500 %.
 3. Smile du jour : **interpolation linéaire de σ en x = ln(K/F)** entre les points filtrés ; extrapolation plate. **[choix Claude]** Raison : la grille est dense (1 $), l'interpolation passe exactement par les prix de marché ; le polynôme de degré 2 de `CLAUDE.md` est conservé en variante (lien projet 2) mais il lisse mal le skew pétrole très asymétrique (ex. mars 2026 : 10ΔP 90 %, 10ΔC 123 %).
 4. Strike cible : K* tel que delta forward Black-76 (N(d1) pour un call, N(d1) − 1 pour un put) avec σ(K*) égale la cible (+0,50 ATM ; ±0,25 ; ±0,15 ; ±0,10), résolu par `brentq`. Pour l'ATM : convention ATM forward, K* = F (choix de `CLAUDE.md`), et on vend le **call** ATM.
-5. **Strike traité : le strike listé le plus proche de K***. **[choix Claude]** Raison : c'est ce qu'un trader peut réellement vendre, et on peut ensuite le valoriser chaque jour à son vrai prix de marché. Le delta effectivement obtenu est enregistré (écart attendu < 0,01 avec une grille à 1 $).
+5. **Strike traité : le strike listé le plus proche de K***. **[validé par Ben le 2026-11-18]** Raison : c'est ce qu'un trader peut réellement vendre, et on peut ensuite le valoriser chaque jour à son vrai prix de marché. Le delta effectivement obtenu est enregistré (écart attendu < 0,01 avec une grille à 1 $).
 
 ---
 

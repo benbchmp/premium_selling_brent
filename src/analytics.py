@@ -134,6 +134,34 @@ def liquidity_table(summary: pd.DataFrame, variant: str = "base") -> pd.DataFram
     })
 
 
+def sharpe_diff_bootstrap(summary: pd.DataFrame, variant: str = "base", n_boot: int = 5000,
+                          seed: int = 0) -> pd.DataFrame:
+    """Paired bootstrap of the annualised Sharpe difference for every pair of legs.
+
+    Months are resampled with replacement, keeping the legs of a month together, so the
+    correlation between legs is preserved. diff = Sharpe(leg_a) - Sharpe(leg_b) on the sample;
+    se = standard deviation of the bootstrapped differences; p_flip = share of draws whose sign
+    differs from the observed difference (small p_flip = robust ranking).
+    """
+    sub = summary[summary["variant"] == variant]
+    wide = sub.pivot_table(index="entry_date", columns="leg", values="pnl_net").dropna()
+    legs = [l for l in sub["leg"].drop_duplicates() if l in wide.columns]
+    x = wide[legs].to_numpy(dtype=float)
+    n = len(x)
+    idx = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
+    draws = x[idx]                                   # (n_boot, n, n_legs)
+    sr_boot = draws.mean(axis=1) / draws.std(axis=1, ddof=1) * np.sqrt(12)
+    sr = x.mean(axis=0) / x.std(axis=0, ddof=1) * np.sqrt(12)
+    rows = []
+    for i in range(len(legs)):
+        for j in range(i + 1, len(legs)):
+            d = sr_boot[:, i] - sr_boot[:, j]
+            obs = sr[i] - sr[j]
+            rows.append({"leg_a": legs[i], "leg_b": legs[j], "diff": obs, "se": d.std(ddof=1),
+                         "p_flip": float((np.sign(d) != np.sign(obs)).mean())})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
     cfg = load_config()
@@ -149,6 +177,9 @@ def main() -> None:
     sensitivity_table(s).to_csv(tables / "sensitivities.csv")
     vrp_stats(s).to_csv(tables / "vrp_stats.csv")
     liquidity_table(s).to_csv(tables / "liquidity.csv")
+    bs = cfg["analytics"]
+    sharpe_diff_bootstrap(s, "base", bs["bootstrap_n"], bs["bootstrap_seed"]).to_csv(
+        tables / "sharpe_diff.csv", index=False)
 
 
 if __name__ == "__main__":

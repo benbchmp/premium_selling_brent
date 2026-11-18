@@ -73,3 +73,25 @@ def test_tables_shapes():
     assert np.isclose(v.loc["ATM", "pct_positive"], 0.5)
     lq = liquidity_table(s)
     assert {"open_int_median", "open_int_p10", "volume_median", "volume_p10"} <= set(lq.columns)
+
+
+def test_sharpe_diff_bootstrap():
+    from src.analytics import sharpe_diff_bootstrap
+    rng = np.random.default_rng(1)
+    rows = []
+    noise = rng.normal(0, 1, 60)
+    for i, d in enumerate(pd.date_range("2020-01-01", periods=60, freq="MS")):
+        rows.append(dict(variant="base", leg="GOOD", entry_date=d, pnl_net=2.0 + noise[i]))
+        rows.append(dict(variant="base", leg="BAD", entry_date=d, pnl_net=-2.0 + noise[i]))
+    s = pd.DataFrame(rows)
+    out = sharpe_diff_bootstrap(s, "base", n_boot=500, seed=0)
+    assert len(out) == 1
+    r = out.iloc[0]
+    a, b = (s[s.leg == r.leg_a].pnl_net, s[s.leg == r.leg_b].pnl_net)
+    sr = lambda x: x.mean() / x.std(ddof=1) * np.sqrt(12)
+    assert np.isclose(r["diff"], sr(a) - sr(b))
+    assert r.se > 0
+    # GOOD clearly beats BAD: the order almost never flips
+    assert abs(r["diff"]) > 1 and r.p_flip < 0.01
+    # reproducible with the same seed
+    assert sharpe_diff_bootstrap(s, "base", n_boot=500, seed=0).equals(out)

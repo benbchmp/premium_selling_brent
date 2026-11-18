@@ -48,6 +48,10 @@ variants:
   - {id: quad,      hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 1, smile: quad,   hedge_model: black76}
   - {id: bachelier, hedge: daily,  half_spread_vol: 0.75, fut_cost_mult: 1, smile: linear, hedge_model: bachelier}
 
+analytics:
+  bootstrap_n: 5000          # paired bootstrap draws for Sharpe differences
+  bootstrap_seed: 0
+
 regimes:                      # anything outside these ranges is "calm"
   crisis_2022: ["2022-02-01", "2022-07-31"]
   crisis_2026: ["2026-02-01", "2026-07-31"]   # provisional (spec section 8)
